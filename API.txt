@@ -97,7 +97,7 @@ Axx.watch(callback, intervalMs)
     Returns the interval id from setInterval().
 
 Axx.apps()
-    Returns an array of launchable apps, sorted by label:
+    Returns an array of launchable apps, sorted by label using the device locale:
 
     [
       { "label": "Camera", "package": "com.example.camera" },
