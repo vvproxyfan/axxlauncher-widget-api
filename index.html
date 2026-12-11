@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c0b">
+  <meta name="description" content="Build AxxLauncher coded home widgets with HTML, CSS, and JavaScript. Full Axx API reference, examples, and security notes.">
+  <title>AxxLauncher Widget API</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c0b'/%3E%3Cpath d='M18 46 32 18l14 28h-7l-3-7H27l-3 7h-6Zm11-13h6l-3-7-3 7Z' fill='%239dff7a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to docs</a>
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="AxxLauncher Widget API home">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span class="brand-copy">
+        <strong>AXX</strong>
+        <small>Widget API</small>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#quick-start">Quick start</a>
+      <a href="#api">API</a>
+      <a href="#examples">Examples</a>
+      <a href="#security">Security</a>
+    </nav>
+    <div class="top-actions">
+      <span class="pill" id="version-pill">v0.2-late</span>
+      <a class="ghost-button" href="https://github.com/vvproxyfan/axxlauncher-widget-api" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </header>
+
+  <div class="shell" id="top">
+    <aside class="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-inner">
+        <p class="eyebrow">Documentation</p>
+        <nav class="side-nav">
+          <a class="active" href="#overview"><span>01</span>Overview</a>
+          <a href="#quick-start"><span>02</span>Quick start</a>
+          <a href="#api"><span>03</span>API reference</a>
+          <a href="#state"><span>04</span>Device state</a>
+          <a href="#config"><span>05</span>JSON config</a>
+          <a href="#examples"><span>06</span>Examples</a>
+          <a href="#gestures"><span>07</span>Gestures</a>
+          <a href="#security"><span>08</span>Security</a>
+          <a href="#ai-prompt"><span>09</span>AI prompt</a>
+        </nav>
+        <div class="sidebar-card">
+          <span class="dot" aria-hidden="true"></span>
+          <p>Local only. No network access from the widget.</p>
+          <a href="API.txt" download>Download API.txt <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <main id="content" class="content">
+      <section class="hero" id="overview">
+        <div class="hero-kicker"><span class="dot" aria-hidden="true"></span> Coded home · HTML / CSS / JS</div>
+        <h1>Build your own<br><em>home screen.</em></h1>
+        <p class="lede">
+          AxxLauncher runs a local HTML canvas on your home screen. Use the global
+          <code>Axx</code> API to read device state, launch apps, open settings, and
+          save small preferences — no imports, no build step, no network.
+        </p>
+        <div class="hero-actions">
+          <a class="primary-button" href="#quick-start">Start building <span aria-hidden="true">→</span></a>
+          <a class="text-button" href="API.txt" download>Download the raw API.txt</a>
+        </div>
+        <div class="hero-grid" aria-label="Key capabilities">
+          <article class="feature-card">
+            <span class="feature-index">01</span>
+            <h2>Live state</h2>
+            <p>Time, date, battery, charging state, accent color, viewport, and more.</p>
+            <code>Axx.state()</code>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">02</span>
+            <h2>Native actions</h2>
+            <p>Open apps, the app drawer, launcher settings, URLs, toasts, and device lock.</p>
+            <code>Axx.launch(pkg)</code>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">03</span>
+            <h2>Local data</h2>
+            <p>Keep small strings between sessions with a tiny key-value store.</p>
+            <code>Axx.data.set(k, v)</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="doc-section" id="quick-start">
+        <div class="section-heading">
+          <p class="eyebrow">02 · Quick start</p>
+          <h2>One file is all it takes.</h2>
+          <p>
+            Open <strong>Settings → Edit coded home</strong> and replace the contents
+            with this starter. The launcher injects <code>Axx</code> before your
+            scripts run.
+          </p>
+        </div>
+
+        <div class="code-block" data-label="index.html">
+          <pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+  &lt;style&gt;
+    html, body {
+      margin: 0;
+      background: transparent;
+      color: var(--axx-accent);
+      font-family: sans-serif;
+    }
+    #clock {
+      font-size: 18vw;
+      font-weight: 200;
+      line-height: 1;
+      padding: 8vh 28px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="clock"&gt;--:--&lt;/div&gt;
+  &lt;script&gt;
+    Axx.watch(function (state) {
+      document.getElementById('clock').textContent = state.time;
+    }, 1000);
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        </div>
+
+        <div class="callout">
+          <div>
+            <strong>Where is it stored?</strong>
+            <p><code>index.html</code> lives in the app's private files folder. Edit it on-device from Settings, or export the API guide and keep it with your notes.</p>
+          </div>
+          <span class="callout-tag">Settings → Edit coded home</span>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <h3>Local assets</h3>
+            <p>Relative files work normally. Add CSS, JS, JSON, and images next to your page.</p>
+          </div>
+          <div class="file-list" aria-label="Supported local files">
+            <code>style.css</code>
+            <code>widget.js</code>
+            <code>config.json</code>
+            <code>images/background.png</code>
+          </div>
+        </div>
+
+        <div class="code-block" data-label="index.html">
+          <pre><code>&lt;link rel="stylesheet" href="style.css"&gt;
+&lt;script src="widget.js"&gt;&lt;/script&gt;
+&lt;img src="images/background.png" alt=""&gt;</code></pre>
+        </div>
+        <p class="note">Only files served from <code>https://axx.local</code> are allowed. External network requests are blocked. Use <code>Axx.openUrl()</code> for links.</p>
+      </section>
+
+      <section class="doc-section" id="api">
+        <div class="section-heading">
+          <p class="eyebrow">03 · API reference</p>
+          <h2>The <code>Axx</code> object.</h2>
+          <p>Every method is available on the global <code>Axx</code> object. Nothing needs to be imported.</p>
+        </div>
+
+        <div class="api-list">
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.version</code></h3>
+              <span class="type">string</span>
+            </div>
+            <p>The launcher version string.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.state()</code></h3>
+              <span class="type">object</span>
+            </div>
+            <p>Returns the current device and launcher state. See <a href="#state">Device state</a> for the full shape.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.watch(callback, intervalMs)</code></h3>
+              <span class="type">interval id</span>
+            </div>
+            <p>Calls <code>callback(state)</code> immediately, then repeatedly on an interval. Default is <code>1000</code> ms; minimum is <code>250</code> ms. Returns the <code>setInterval()</code> id.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.apps()</code></h3>
+              <span class="type">array</span>
+            </div>
+            <p>Returns launchable apps sorted by label.</p>
+            <div class="code-block compact" data-label="result">
+              <pre><code>[
+  { "label": "Camera", "package": "com.example.camera" },
+  { "label": "Phone",  "package": "com.example.phone" }
+]</code></pre>
+            </div>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.launch(packageName)</code></h3>
+              <span class="type">boolean</span>
+            </div>
+            <p>Opens an app by package name. Returns <code>true</code> if a launch intent was found.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.openApps()</code></h3>
+              <span class="type">void</span>
+            </div>
+            <p>Opens the Axx app drawer.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.openSettings()</code></h3>
+              <span class="type">void</span>
+            </div>
+            <p>Opens Axx settings.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.lock()</code></h3>
+              <span class="type">void</span>
+            </div>
+            <p>Locks the device when double-tap lock is enabled in Axx settings.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.toast(message)</code></h3>
+              <span class="type">void</span>
+            </div>
+            <p>Shows a short Android toast.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.openUrl(url)</code></h3>
+              <span class="type">boolean</span>
+            </div>
+            <p>Opens an <code>http://</code> or <code>https://</code> URL in the system browser. Returns <code>false</code> for any other scheme.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.data.get(key)</code></h3>
+              <span class="type">string | null</span>
+            </div>
+            <p>Returns a saved string or <code>null</code>.</p>
+          </article>
+
+          <article class="api-item">
+            <div class="api-heading">
+              <h3><code>Axx.data.set(key, value)</code></h3>
+              <span class="type">void</span>
+            </div>
+            <p>Saves a string locally. Use <code>JSON.stringify()</code> for objects.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="doc-section" id="state">
+        <div class="section-heading">
+          <p class="eyebrow">04 · Device state</p>
+          <h2>Everything in one object.</h2>
+          <p><code>Axx.state()</code> and the <code>Axx.watch()</code> callback return this shape.</p>
+        </div>
+
+        <div class="code-block" data-label="state object">
+          <pre><code>{
+  "time": "14:32",
+  "time12": "2:32",
+  "seconds": "08",
+  "date": "Fri, 11 Dec",
+  "dateLong": "Friday, 11 December",
+  "epoch": 1765450328000,
+  "battery": 78,
+  "charging": false,
+  "accent": "#E8E8E8",
+  "accentSoft": "#808080",
+  "background": "#000000",
+  "dark": true,
+  "width": 720,
+  "height": 1612,
+  "density": 2.0,
+  "version": "v0.2-late"
+}</code></pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Key</th><th>Type</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>time</code></td><td>string</td><td>Formatted current time.</td></tr>
+              <tr><td><code>time12</code></td><td>string</td><td>12-hour current time.</td></tr>
+              <tr><td><code>seconds</code></td><td>string</td><td>Current seconds, two digits.</td></tr>
+              <tr><td><code>date</code></td><td>string</td><td>Short date label.</td></tr>
+              <tr><td><code>dateLong</code></td><td>string</td><td>Long date label.</td></tr>
+              <tr><td><code>epoch</code></td><td>number</td><td>Current Unix time in milliseconds.</td></tr>
+              <tr><td><code>battery</code></td><td>number</td><td>Battery percentage.</td></tr>
+              <tr><td><code>charging</code></td><td>boolean</td><td>Whether the device is charging.</td></tr>
+              <tr><td><code>accent</code></td><td>string</td><td>Current accent color.</td></tr>
+              <tr><td><code>accentSoft</code></td><td>string</td><td>Muted accent color.</td></tr>
+              <tr><td><code>background</code></td><td>string</td><td>Current background color.</td></tr>
+              <tr><td><code>dark</code></td><td>boolean</td><td>Whether dark mode is active.</td></tr>
+              <tr><td><code>width</code>, <code>height</code></td><td>number</td><td>WebView viewport in pixels.</td></tr>
+              <tr><td><code>density</code></td><td>number</td><td>Display density.</td></tr>
+              <tr><td><code>version</code></td><td>string</td><td>Launcher version.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="note">The launcher also sets CSS variables: <code>--axx-accent</code>, <code>--axx-accent-soft</code>, and <code>--axx-background</code>.</p>
+      </section>
+
+      <section class="doc-section" id="config">
+        <div class="section-heading">
+          <p class="eyebrow">05 · JSON config</p>
+          <h2>Keep settings in your page.</h2>
+          <p>Use an inline JSON block or load a local <code>config.json</code> with <code>fetch()</code>.</p>
+        </div>
+
+        <div class="code-block" data-label="inline config">
+          <pre><code>&lt;script id="config" type="application/json"&gt;
+  {
+    "maxApps": 6,
+    "showBattery": true,
+    "accent": "auto"
+  }
+&lt;/script&gt;
+
+&lt;script&gt;
+  const config = JSON.parse(document.getElementById('config').textContent);
+  if (config.accent !== 'auto') {
+    document.documentElement.style.setProperty('--accent', config.accent);
+  }
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <div class="code-block" data-label="config.json">
+          <pre><code>const response = await fetch('config.json');
+const config = await response.json();</code></pre>
+        </div>
+      </section>
+
+      <section class="doc-section" id="examples">
+        <div class="section-heading">
+          <p class="eyebrow">06 · Examples</p>
+          <h2>Small pieces, remix freely.</h2>
+        </div>
+
+        <div class="example-grid">
+          <article class="example-card">
+            <div class="example-heading">
+              <span class="example-index">A</span>
+              <h3>Clock + date</h3>
+            </div>
+            <div class="code-block compact" data-label="JavaScript">
+              <pre><code>Axx.watch(function (state) {
+  document.querySelector('#time').textContent = state.time;
+  document.querySelector('#date').textContent = state.date;
+});</code></pre>
+            </div>
+          </article>
+
+          <article class="example-card">
+            <div class="example-heading">
+              <span class="example-index">B</span>
+              <h3>App shortcuts</h3>
+            </div>
+            <div class="code-block compact" data-label="JavaScript">
+              <pre><code>Axx.apps().slice(0, 6).forEach(function (app) {
+  const button = document.createElement('button');
+  button.textContent = app.label;
+  button.onclick = function () {
+    Axx.launch(app.package);
+  };
+  document.body.appendChild(button);
+});</code></pre>
+            </div>
+          </article>
+
+          <article class="example-card wide">
+            <div class="example-heading">
+              <span class="example-index">C</span>
+              <h3>Persistent counter</h3>
+            </div>
+            <div class="code-block compact" data-label="JavaScript">
+              <pre><code>let count = Number(Axx.data.get('counter') || 0);
+
+function renderCount() {
+  document.querySelector('#count').textContent = count;
+}
+
+document.querySelector('#plus').onclick = function () {
+  count += 1;
+  Axx.data.set('counter', String(count));
+  renderCount();
+};
+
+renderCount();</code></pre>
+            </div>
+          </article>
+        </div>
+
+        <h3>Background wallpaper</h3>
+        <p>The page background is transparent by default, so the launcher wallpaper shows through. Set a background on <code>body</code> for a solid or custom color.</p>
+      </section>
+
+      <section class="doc-section" id="gestures">
+        <div class="section-heading">
+          <p class="eyebrow">07 · Gestures</p>
+          <h2>Keep a way out.</h2>
+          <p>Coded home receives raw touch and pointer events. The default widget implements these gestures — keep them, or provide visible buttons, so you can always return to apps and settings.</p>
+        </div>
+
+        <div class="gesture-list">
+          <div class="gesture">
+            <span class="gesture-icon" aria-hidden="true">↑</span>
+            <div><strong>Swipe up</strong><p><code>Axx.openApps()</code></p></div>
+          </div>
+          <div class="gesture">
+            <span class="gesture-icon" aria-hidden="true">●</span>
+            <div><strong>Long press</strong><p><code>Axx.openSettings()</code></p></div>
+          </div>
+          <div class="gesture">
+            <span class="gesture-icon" aria-hidden="true">◎</span>
+            <div><strong>Double tap</strong><p><code>Axx.lock()</code> when enabled</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="security">
+        <div class="section-heading">
+          <p class="eyebrow">08 · Security &amp; limits</p>
+          <h2>Local by design.</h2>
+        </div>
+
+        <ul class="check-list">
+          <li>The page is local only and cannot make network requests.</li>
+          <li><code>Axx.launch()</code> only launches apps with a normal launcher intent.</li>
+          <li><code>Axx.openUrl()</code> only accepts <code>http</code> and <code>https</code>.</li>
+          <li><code>Axx.data</code> stores small strings in the app's private preferences.</li>
+          <li>Axx does not expose contacts, messages, location, files, or arbitrary Android intents.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="ai-prompt">
+        <div class="section-heading">
+          <p class="eyebrow">09 · AI prompt</p>
+          <h2>Paste this into your assistant.</h2>
+          <p>Use it as a starting point for generating a complete widget.</p>
+        </div>
+
+        <div class="code-block" data-label="prompt.txt">
+          <pre><code>Build an Axx coded home widget as a single index.html file.
+It runs in Android WebView with a transparent background.
+Use only HTML, CSS, and the global Axx API:
+Axx.state(), Axx.watch(cb, ms), Axx.apps(), Axx.launch(pkg),
+Axx.openApps(), Axx.openSettings(), Axx.lock(), Axx.toast(msg),
+Axx.openUrl(url), Axx.data.get(key), Axx.data.set(key, value).
+Do not use network requests. Keep touch gestures for opening apps and
+settings. Return only the complete index.html.</code></pre>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>
+          <strong>AXX WIDGET API</strong>
+          <p>Documentation for the AxxLauncher coded home.</p>
+        </div>
+        <div class="footer-links">
+          <a href="API.txt" download>API.txt</a>
+          <a href="https://github.com/vvproxyfan/axxlauncher-widget-api" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
