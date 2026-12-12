@@ -76,6 +76,37 @@
     });
   }
 
+  var tiltCards = Array.prototype.slice.call(document.querySelectorAll(".example-card"));
+
+  if (!reducedMotion && finePointer && tiltCards.length) {
+    tiltCards.forEach(function (card) {
+      var reset = function () {
+        card.classList.remove("is-tilting");
+        card.style.setProperty("--tilt-x", "0deg");
+        card.style.setProperty("--tilt-y", "0deg");
+      };
+
+      card.addEventListener(
+        "pointermove",
+        function (event) {
+          var rect = card.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var px = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+          var py = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+          card.style.setProperty("--tilt-x", ((0.5 - py) * 4.5).toFixed(2) + "deg");
+          card.style.setProperty("--tilt-y", ((px - 0.5) * 5.5).toFixed(2) + "deg");
+          card.style.setProperty("--glare-x", (px * 100).toFixed(1) + "%");
+          card.style.setProperty("--glare-y", (py * 100).toFixed(1) + "%");
+          card.classList.add("is-tilting");
+        },
+        { passive: true }
+      );
+
+      card.addEventListener("pointerleave", reset, { passive: true });
+      card.addEventListener("pointercancel", reset, { passive: true });
+    });
+  }
+
   var canvas = document.getElementById("hero-liquid");
   var hero = document.querySelector(".hero");
 

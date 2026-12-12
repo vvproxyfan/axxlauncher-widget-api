@@ -12,13 +12,21 @@
     button.type = "button";
     button.textContent = "Copy";
     button.setAttribute("aria-label", "Copy code");
+    button.setAttribute("aria-live", "polite");
+
+    var setLabel = function (label) {
+      button.classList.remove("is-swapping");
+      void button.offsetWidth;
+      button.textContent = label;
+      button.classList.add("is-swapping");
+    };
 
     button.addEventListener("click", function () {
       var text = pre.innerText;
       var done = function () {
-        button.textContent = "Copied";
+        setLabel("Copied");
         window.setTimeout(function () {
-          button.textContent = "Copy";
+          setLabel("Copy");
         }, 1400);
       };
 
@@ -40,7 +48,7 @@
           document.execCommand("copy");
           done();
         } catch (error) {
-          button.textContent = "Failed";
+          setLabel("Failed");
         }
         document.body.removeChild(area);
       }

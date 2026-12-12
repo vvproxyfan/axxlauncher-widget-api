@@ -60,14 +60,17 @@
       <section class="hero" id="overview">
         <canvas class="hero-canvas" id="hero-liquid" aria-hidden="true"></canvas>
         <div class="hero-kicker"><span class="dot" aria-hidden="true"></span> Coded home · HTML / CSS / JS</div>
-        <h1>Build your own<br><em>home screen.</em></h1>
+        <h1 aria-label="Build your own home screen.">
+          <span class="hero-line"><span>Build your own</span></span>
+          <span class="hero-line"><span><em>home screen.</em></span></span>
+        </h1>
         <p class="lede">
           AxxLauncher runs a local HTML canvas on your home screen. Use the global
           <code>Axx</code> API to read device state, launch apps, open settings, and
           save small preferences — no imports, no build step, no network.
         </p>
         <div class="hero-actions">
-          <a class="primary-button" href="#quick-start">Start building <span aria-hidden="true">→</span></a>
+          <a class="primary-button" href="#quick-start">Start building <span class="button-arrow" aria-hidden="true">→</span></a>
           <a class="text-button" href="API.txt" download>Download the raw API.txt</a>
         </div>
         <div class="hero-stats" aria-label="API at a glance">
@@ -484,7 +487,8 @@ settings. Return only the complete index.html.</code></pre>
         </div>
         <div class="footer-links">
           <a href="API.txt" download>API.txt</a>
-          <a href="https://github.com/vvproxyfan/axxlauncher-widget-api" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://github.com/vvproxyfan/axxlauncher" target="_blank" rel="noreferrer">App source</a>
+          <a href="https://github.com/vvproxyfan/axxlauncher-widget-api" target="_blank" rel="noreferrer">Docs source</a>
           <a href="#top">Back to top ↑</a>
         </div>
       </footer>
