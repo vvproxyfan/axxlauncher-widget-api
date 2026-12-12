@@ -1,6 +1,6 @@
-# AxxLauncher Widget API
+# AxxLauncher Coded Home API
 
-Static documentation site for the AxxLauncher coded home widget API.
+Static documentation site for the AxxLauncher coded home API.
 
 - Live site: https://vvproxyfan.github.io/axxlauncher-widget-api/
 - Raw API guide: https://vvproxyfan.github.io/axxlauncher-widget-api/API.txt
