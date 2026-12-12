@@ -4,6 +4,7 @@ Static documentation site for the AxxLauncher coded home API.
 
 - Live site: https://vvproxyfan.github.io/axxlauncher-widget-api/
 - Raw API guide: https://vvproxyfan.github.io/axxlauncher-widget-api/API.txt
+- Launcher site: https://vvproxyfan.github.io/axxlauncher-site/
 - App source: https://github.com/vvproxyfan/axxlauncher
 
 ## Local preview
