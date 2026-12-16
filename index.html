@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c0b">
-  <meta name="description" content="Build a full custom AxxLauncher home screen with HTML, CSS, and JavaScript. Full Axx API reference, examples, and security notes.">
+  <meta name="description" content="Build a full custom AxxLauncher home screen with HTML, CSS, and JavaScript. Full Axx API reference, examples, HTTP/HTTPS API support, and security notes.">
   <title>AxxLauncher Coded Home API</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c0b'/%3E%3Cpath d='M18 46 32 18l14 28h-7l-3-7H27l-3 7h-6Zm11-13h6l-3-7-3 7Z' fill='%239dff7a'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
@@ -45,13 +45,14 @@
           <a href="#state"><span>04</span>Device state</a>
           <a href="#config"><span>05</span>JSON config</a>
           <a href="#examples"><span>06</span>Examples</a>
-          <a href="#gestures"><span>07</span>Gestures</a>
-          <a href="#security"><span>08</span>Security</a>
-          <a href="#ai-prompt"><span>09</span>AI prompt</a>
+          <a href="#network"><span>07</span>Network</a>
+          <a href="#gestures"><span>08</span>Gestures</a>
+          <a href="#security"><span>09</span>Security</a>
+          <a href="#ai-prompt"><span>10</span>AI prompt</a>
         </nav>
         <div class="sidebar-card">
           <span class="dot" aria-hidden="true"></span>
-          <p>Local only. No network access from the coded home.</p>
+          <p>Local canvas. HTTP/HTTPS APIs allowed.</p>
           <a href="API.txt" download>Download API.txt <span aria-hidden="true">↓</span></a>
         </div>
       </div>
@@ -67,8 +68,9 @@
         </h1>
         <p class="lede">
           AxxLauncher runs a local HTML canvas on your home screen. Use the global
-          <code>Axx</code> API to read device state, launch apps, open settings, and
-          save small preferences — no imports, no build step, no network.
+          <code>Axx</code> API to read device state, launch apps, open settings,
+          save small preferences, and fetch public HTTP/HTTPS APIs — no imports,
+          no build step.
         </p>
         <div class="hero-actions">
           <a class="primary-button" href="#quick-start">Start building <span class="button-arrow" aria-hidden="true">→</span></a>
@@ -84,8 +86,8 @@
             <span class="stat-label">HTML file</span>
           </div>
           <div class="stat">
-            <span class="stat-value" data-count="0">0</span>
-            <span class="stat-label">Network calls</span>
+            <span class="stat-value" data-count="2">2</span>
+            <span class="stat-label">Web schemes</span>
           </div>
           <p class="hero-meta-note">A local canvas with a small, deliberate API surface. Nothing to install. Nothing to import.</p>
         </div>
@@ -159,14 +161,14 @@
 &lt;script src="home.js"&gt;&lt;/script&gt;
 &lt;img src="images/background.png" alt=""&gt;</code></pre>
         </div>
-        <p class="note">Only files served from <code>https://axx.local</code> are allowed. External network requests are blocked. Use <code>Axx.openUrl()</code> for links.</p>
+        <p class="note">Local files are served from <code>https://axx.local</code>. External <code>http://</code> and <code>https://</code> requests are allowed for public APIs. Use <code>Axx.openUrl()</code> to open links in the browser.</p>
       </section>
 
       <section class="doc-section reveal" id="api">
         <div class="section-heading">
           <p class="eyebrow">03 · API reference</p>
           <h2>The <code>Axx</code> object.</h2>
-          <p>Every method is available on the global <code>Axx</code> object. Nothing needs to be imported.</p>
+          <p>Every method is available on the global <code>Axx</code> object. Nothing needs to be imported. Page scripts can also call external APIs with standard <code>fetch()</code> or <code>XMLHttpRequest</code>.</p>
         </div>
 
         <div class="api-list">
@@ -424,9 +426,35 @@ renderCount();</code></pre>
         <p>The page background is transparent by default, so the launcher wallpaper shows through. Set a background on <code>body</code> for a solid or custom color.</p>
       </section>
 
+      <section class="doc-section reveal" id="network">
+        <div class="section-heading">
+          <p class="eyebrow">07 · Network &amp; APIs</p>
+          <h2>Bring in live data.</h2>
+          <p>Coded home can call public HTTP and HTTPS APIs with standard <code>fetch()</code> or <code>XMLHttpRequest</code>. Local files still come from <code>https://axx.local</code>; external requests go straight to the API.</p>
+        </div>
+
+        <div class="callout">
+          <div>
+            <strong>CORS is required for reading responses.</strong>
+            <p>The page origin is <code>https://axx.local</code>, so APIs must allow cross-origin requests, usually with <code>Access-Control-Allow-Origin: *</code>. Prefer HTTPS; plain HTTP is also allowed.</p>
+          </div>
+          <span class="callout-tag">fetch() / XMLHttpRequest</span>
+        </div>
+
+        <div class="code-block" data-label="Bitcoin price">
+          <pre><code>fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&amp;vs_currencies=usd')
+  .then(function (response) { return response.json(); })
+  .then(function (data) {
+    document.querySelector('#btc').textContent = '$' + data.bitcoin.usd;
+  })
+  .catch(function (error) { console.error(error); });</code></pre>
+        </div>
+        <p class="note">API keys in a coded home are visible in the page. Do not ship private secrets.</p>
+      </section>
+
       <section class="doc-section reveal" id="gestures">
         <div class="section-heading">
-          <p class="eyebrow">07 · Gestures</p>
+          <p class="eyebrow">08 · Gestures</p>
           <h2>Keep a way out.</h2>
           <p>Coded home receives raw touch and pointer events. The default home screen implements these gestures — keep them, or provide visible buttons, so you can always return to apps and settings.</p>
         </div>
@@ -449,12 +477,13 @@ renderCount();</code></pre>
 
       <section class="doc-section reveal" id="security">
         <div class="section-heading">
-          <p class="eyebrow">08 · Security &amp; limits</p>
-          <h2>Local by design.</h2>
+          <p class="eyebrow">09 · Security &amp; limits</p>
+          <h2>Local files, deliberate network.</h2>
         </div>
 
         <ul class="check-list">
-          <li>The page is local only and cannot make network requests.</li>
+          <li>Coded home can make outbound HTTP/HTTPS requests to APIs. External APIs must allow CORS from <code>https://axx.local</code>.</li>
+          <li>Do not put private API keys in a coded home; page source is stored on-device and may be shared.</li>
           <li><code>Axx.launch()</code> only launches apps with a normal launcher intent.</li>
           <li><code>Axx.openUrl()</code> only accepts <code>http</code> and <code>https</code>.</li>
           <li><code>Axx.data</code> stores small strings in the app's private preferences.</li>
@@ -464,7 +493,7 @@ renderCount();</code></pre>
 
       <section class="doc-section reveal" id="ai-prompt">
         <div class="section-heading">
-          <p class="eyebrow">09 · AI prompt</p>
+          <p class="eyebrow">10 · AI prompt</p>
           <h2>Paste this into your assistant.</h2>
           <p>Use it as a starting point for generating a complete home screen.</p>
         </div>
@@ -476,8 +505,9 @@ Use only HTML, CSS, and the global Axx API:
 Axx.state(), Axx.watch(cb, ms), Axx.apps(), Axx.launch(pkg),
 Axx.openApps(), Axx.openSettings(), Axx.lock(), Axx.toast(msg),
 Axx.openUrl(url), Axx.data.get(key), Axx.data.set(key, value).
-Do not use network requests. Keep touch gestures for opening apps and
-settings. Return only the complete index.html.</code></pre>
+You may use fetch() or XMLHttpRequest for public HTTP/HTTPS APIs.
+Keep touch gestures for opening apps and settings. Return only the complete
+index.html.</code></pre>
         </div>
       </section>
 
